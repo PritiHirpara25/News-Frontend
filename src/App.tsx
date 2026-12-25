@@ -1,15 +1,11 @@
-import { useState } from 'react'
+import { RouterProvider } from 'react-router-dom'
 import './App.css'
-import { Button } from './components/ui/button'
+import router from './routes'
 
 function App() {
-  const [count, setCount] = useState(0)
 
   return (
-    <h1 className='text-red-500 text-4xl'>
-      Priti
-      <Button>Click me</Button>
-    </h1>
+    <RouterProvider router={router} />
   )
 }
 
