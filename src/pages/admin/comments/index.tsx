@@ -1,5 +1,5 @@
 export default function Comments() {
-    return(
+    return (
         <div>
             Comments
         </div>

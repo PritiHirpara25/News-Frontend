@@ -1,5 +1,5 @@
 export default function Articles() {
-    return(
+    return (
         <div>
             Articles
         </div>

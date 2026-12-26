@@ -1,21 +1,28 @@
+import { AdminGuestRoute, ProtectedRoute } from "@/components/admin-route";
 import NotFound from "@/components/not-found";
-import ProtectedRoute from "@/components/protected-route";
 import AdminLayout from "@/layouts/adminLayout";
 import PublicLayout from "@/layouts/publicLayout";
-import Articles from "@/pages/admin/articles";
+import Articles from "@/pages/admin/article";
 import Login from "@/pages/admin/auth/login";
-import Categories from "@/pages/admin/categories";
+import Categories from "@/pages/admin/category";
 import Comments from "@/pages/admin/comments";
 import Dashboard from "@/pages/admin/dashboard";
+import Setting from "@/pages/admin/settings";
 import Users from "@/pages/admin/users";
 import Home from "@/pages/public/home";
 import SingleUser from "@/pages/public/single-user";
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 
 const router = createBrowserRouter([
+    // Admin Login
     {
-        path: "/admin/login",
-        element: <Login />,
+        element: <AdminGuestRoute />,
+        children: [
+            {
+                path: "/admin/login",
+                element: <Login />,
+            },
+        ],
     },
     {
         path: '/admin',
@@ -24,6 +31,10 @@ const router = createBrowserRouter([
             {
                 element: <AdminLayout />,
                 children: [
+                    {
+                        index: true,
+                        element: <Navigate to="dashboard" replace />,
+                    },
                     {
                         path: "dashboard",
                         element: <Dashboard />,
@@ -44,10 +55,15 @@ const router = createBrowserRouter([
                         path: "comments",
                         element: <Comments />,
                     },
+                    {
+                        path: "settings",
+                        element: <Setting />,
+                    },
                 ],
             },
         ],
     },
+    // Public Routes
     {
         path: "/",
         element: <PublicLayout />,
@@ -57,11 +73,6 @@ const router = createBrowserRouter([
                 element: <Home />,
                 handle: { title: "Home" },
             },
-            // {
-            //     path: "users",
-            //     element: <UserPage />,
-            //     handle: { title: "Users" },
-            // },
             {
                 path: "users/:id",
                 element: <SingleUser />,
@@ -69,6 +80,7 @@ const router = createBrowserRouter([
             },
         ],
     },
+    // Not Found
     {
         path: "*",
         element: <NotFound />,

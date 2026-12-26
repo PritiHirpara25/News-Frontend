@@ -1,45 +1,77 @@
 
-import { Link } from "react-router-dom";
-import { Search, Menu, UserCircle } from "lucide-react";
+import { useState } from "react";
+import { Search, Menu, X } from "lucide-react";
+
 import Logo from "../logo";
 import { Input } from "../ui/input";
 
-const PublicHeader = () => {
+interface PublicHeaderProps {
+    onMenuClick: () => void;
+}
+
+const PublicHeader = ({ onMenuClick }: PublicHeaderProps) => {
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
+
     return (
-        <header className="sticky top-0 z-50 shrink-0 border-b border-gray-200 bg-white">
-            <div className="mx-auto flex h-20 items-center justify-between px-5">
+        <header className="sticky top-0 z-50 shrink-0 border-b bg-background">
+            <div className="mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
 
                 {/* Logo */}
                 <Logo to="/" />
 
-                {/* Search */}
-                <div className="mx-8 hidden max-w-md flex-1 md:block">
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" />
+                {/* Desktop Search */}
+                <div className="relative mx-8 hidden max-w-lg flex-1 md:block">
+                    <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
-                        <Input
-                            placeholder="Search News..."
-                            className="h-11 rounded-xl bg-gray-50 pl-10"
-                        />
-                    </div>
+                    <Input
+                        placeholder="Search news..."
+                        className="h-10 rounded-xl bg-muted/50 pl-10"
+                    />
                 </div>
 
-                {/* Actions */}
-                <div className="flex items-center gap-3">
-                    <Link
-                        to="/login"
-                        className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
-                    >
-                        <UserCircle size={18} />
-                        Login
-                    </Link>
+                {/* Mobile Actions */}
+                <div className="flex items-center gap-1 md:hidden">
 
-                    <button className="rounded-lg p-2 text-gray-600 hover:bg-gray-100 md:hidden">
+                    {/* Search Toggle */}
+                    <button
+                        type="button"
+                        onClick={() => setIsSearchOpen((prev) => !prev)}
+                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent"
+                        aria-label="Toggle search"
+                    >
+                        {isSearchOpen ? (
+                            <X size={21} />
+                        ) : (
+                            <Search size={21} />
+                        )}
+                    </button>
+
+                    {/* Menu Toggle */}
+                    <button
+                        type="button"
+                        onClick={onMenuClick}
+                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent"
+                        aria-label="Open navigation menu"
+                    >
                         <Menu size={23} />
                     </button>
                 </div>
-
             </div>
+
+            {/* Mobile Search */}
+            {isSearchOpen && (
+                <div className="border-t px-4 py-3 md:hidden">
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+
+                        <Input
+                            placeholder="Search news..."
+                            autoFocus
+                            className="h-11 rounded-xl bg-muted/50 pl-10"
+                        />
+                    </div>
+                </div>
+            )}
         </header>
     );
 };
