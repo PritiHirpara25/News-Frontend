@@ -1,4 +1,5 @@
 
+import { useAuth } from "@/context/auth-context";
 import {
     ChevronRight,
     FileText,
@@ -15,35 +16,48 @@ const menuItems = [
         title: "Dashboard",
         path: "/admin/dashboard",
         icon: LayoutDashboard,
+        roles: ['admin', 'author']
     },
     {
         title: "Articles",
         path: "/admin/articles",
         icon: FileText,
+        roles: ['admin', 'author']
     },
     {
         title: "Categories",
         path: "/admin/categories",
         icon: Folder,
+        roles: ['admin']
     },
     {
         title: "Users",
         path: "/admin/users",
         icon: Users,
+        roles: ['admin']
     },
     {
         title: "Comments",
         path: "/admin/comments",
         icon: MessageSquare,
+        roles: ['admin', 'author']
     },
     {
         title: "Settings",
         path: "/admin/settings",
         icon: Settings,
+        roles: ['admin']
     },
 ];
 
 const AdminSidebar = () => {
+
+    const { user } = useAuth();
+
+    const filteredMenuItem = menuItems.filter((item) => {
+        return item.roles.includes(user.role ?? "")
+    })
+
     return (
         <aside className="flex h-full w-64 shrink-0 flex-col border-r border-gray-200 bg-white p-5">
 
@@ -56,7 +70,7 @@ const AdminSidebar = () => {
 
             {/* Navigation */}
             <nav className="flex-1 space-y-1">
-                {menuItems.map((item) => {
+                {filteredMenuItem.map((item) => {
                     const Icon = item.icon;
 
                     return (

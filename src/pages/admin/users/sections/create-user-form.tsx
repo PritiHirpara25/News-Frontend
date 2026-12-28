@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Eye, EyeOff, Loader2, UserPlus } from "lucide-react";
 import { createUser } from "@/api/admin/users";
 import type { CreateUserPayload, UserRole } from "@/types/users";
+import { formatUserRole, ROLE_LABELS } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,11 +17,6 @@ import {
 interface CreateUserFormProps {
     onSuccess?: () => void;
 }
-
-const roleOptions: Record<UserRole, string> = {
-    author: "Author",
-    admin: "Admin",
-};
 
 const initialFormState: CreateUserPayload = {
     fullname: "",
@@ -156,7 +152,7 @@ export default function CreateUserForm({ onSuccess }: CreateUserFormProps) {
 
                 <Select
                     name="role"
-                    items={roleOptions}
+                    items={ROLE_LABELS}
                     value={data.role}
                     onValueChange={handleRoleChange}
                     required
@@ -166,8 +162,8 @@ export default function CreateUserForm({ onSuccess }: CreateUserFormProps) {
                     </SelectTrigger>
 
                     <SelectContent>
-                        <SelectItem value="author">Author</SelectItem>
-                        <SelectItem value="admin">Admininstrator</SelectItem>
+                        <SelectItem value="author">{formatUserRole("author")}</SelectItem>
+                        <SelectItem value="admin">{formatUserRole("admin")}</SelectItem>
                     </SelectContent>
                 </Select>
             </div>

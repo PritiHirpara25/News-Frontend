@@ -1,5 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import type { User } from "@/types/users";
+import { formatUserRole } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -48,13 +49,13 @@ export default function UserTable({ users, onEdit, onDelete }: UserTableProps) {
 
                             <TableCell className="px-6 py-4">
                                 <span
-                                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                         user.role === "admin"
                                             ? "bg-primary/10 text-primary"
                                             : "bg-muted text-muted-foreground"
                                     }`}
                                 >
-                                    {user.role}
+                                    {formatUserRole(user.role)}
                                 </span>
                             </TableCell>
 

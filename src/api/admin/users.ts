@@ -11,7 +11,9 @@ import type {
 const API_URL = config.API_URL;
 
 export async function getAllUsers(): Promise<GetUsersResponse> {
-    const res = await fetch(`${API_URL}/api/admin/users`);
+    const res = await fetch(`${API_URL}/api/admin/users`, {
+        credentials: "include",
+    });
 
     const data = await res.json();
 
@@ -28,6 +30,7 @@ export async function createUser(payload: CreateUserPayload): Promise<CreateUser
         headers: {
             "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify(payload),
     });
 
@@ -49,6 +52,7 @@ export async function updateUser(
         headers: {
             "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify(payload),
     });
 
@@ -64,6 +68,7 @@ export async function updateUser(
 export async function deleteUser(id: string): Promise<DeleteUserResponse> {
     const res = await fetch(`${API_URL}/api/admin/users/${id}`, {
         method: "DELETE",
+        credentials: "include",
     });
 
     const data = await res.json();

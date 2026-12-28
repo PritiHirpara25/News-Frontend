@@ -30,7 +30,7 @@ export interface DeleteUserResponse {
 
 export interface UpdateUserPayload {
     fullname: string;
-    username: string;
+    password?: string;
     role: UserRole;
 }
 
@@ -38,3 +38,22 @@ export interface UpdateUserResponse {
     message: string;
     user: User;
 }
+
+export interface adminLoginPayload {
+    username: string;
+    password: string;
+}
+
+export interface adminLoginResponse {
+    message: string;
+}
+
+export interface adminLogoutResponse {
+    message: string;
+}
+
+export interface getProfileResponse {
+    message: string;
+    user: User;
+}
+

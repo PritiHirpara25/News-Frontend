@@ -1,4 +1,4 @@
-import { AdminGuestRoute, ProtectedRoute } from "@/components/admin-route";
+import { ProtectedRoute, AdminGuestRoute, AdminRoute } from "@/components/admin-route";
 import NotFound from "@/components/not-found";
 import AdminLayout from "@/layouts/adminLayout";
 import PublicLayout from "@/layouts/publicLayout";
@@ -44,21 +44,26 @@ const router = createBrowserRouter([
                         element: <Articles />,
                     },
                     {
-                        path: "categories",
-                        element: <Categories />,
-                    },
-                    {
-                        path: "users",
-                        element: <Users />,
-                    },
-                    {
                         path: "comments",
                         element: <Comments />,
                     },
                     {
-                        path: "settings",
-                        element: <Setting />,
-                    },
+                        element: <AdminRoute />,
+                        children: [
+                            {
+                                path: "categories",
+                                element: <Categories />,
+                            },
+                            {
+                                path: "users",
+                                element: <Users />,
+                            },
+                            {
+                                path: "settings",
+                                element: <Setting />,
+                            },
+                        ],
+                    }
                 ],
             },
         ],

@@ -1,22 +1,22 @@
 import { useState } from "react";
-import { Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { login } from "@/api/admin/auth";
+import type { adminLoginPayload } from "@/types/users";
+import { useAuth } from "@/context/auth-context";
 
-interface LoginFormData {
-    username: string;
-    password: string;
-}
-
-const initialFormState: LoginFormData = {
+const initialFormState: adminLoginPayload = {
     username: "",
     password: "",
 };
 
 export default function LoginForm() {
-    const [data, setData] = useState<LoginFormData>(initialFormState);
+    const [data, setData] = useState<adminLoginPayload>(initialFormState);
     const [showPassword, setShowPassword] = useState(false);
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -27,13 +27,27 @@ export default function LoginForm() {
         }));
     };
 
-    const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+    const { checkAuth } = useAuth();
+
+    const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setError("");
+        setLoading(true);
 
-        console.log(data);
+        try {
 
-        setData(initialFormState);
-        setShowPassword(false);
+            await login(data);
+            await checkAuth();
+
+            setData(initialFormState);
+            setShowPassword(false);
+        } catch (err) {
+            setError(
+                err instanceof Error ? err.message : "Failed to login"
+            );
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -92,13 +106,30 @@ export default function LoginForm() {
                 </div>
             </div>
 
+            {/* Error Message */}
+            {error && (
+                <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                    {error}
+                </p>
+            )}
+
             {/* Submit Button */}
             <Button
                 type="submit"
+                disabled={loading}
                 className="h-11 w-full rounded-xl text-sm font-semibold"
             >
-                <LockKeyhole size={17} className="mr-2" />
-                Sign In
+                {loading ? (
+                    <>
+                        <Loader2 size={17} className="mr-2 animate-spin" />
+                        Signing...
+                    </>
+                ) : (
+                    <>
+                        <LockKeyhole size={17} className="mr-2" />
+                        Sign In
+                    </>
+                )}
             </Button>
 
         </form>

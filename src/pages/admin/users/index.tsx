@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Loader2, UserPlus, Users } from "lucide-react";
 
 import { getAllUsers } from "@/api/admin/users";
+import { toast } from "@/components/toaster";
 import type { User } from "@/types/users";
 
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,7 @@ const UsersPage = () => {
 
     const handleUserCreated = () => {
         setOpen(false);
+        toast.add({ title: "User created successfully", type: "success" });
         fetchUsers();
     };
 
@@ -60,6 +62,7 @@ const UsersPage = () => {
 
     const handleUserUpdated = () => {
         setUserToEdit(null);
+        toast.add({ title: "User updated successfully", type: "success" });
         fetchUsers();
     };
 
@@ -69,6 +72,7 @@ const UsersPage = () => {
 
     const handleUserDeleted = () => {
         setUserToDelete(null);
+        toast.add({ title: "User deleted successfully", type: "success" });
         fetchUsers();
     };
 
