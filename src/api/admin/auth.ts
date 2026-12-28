@@ -1,5 +1,5 @@
 import { config } from "@/config/config";
-import type { adminLoginPayload, adminLoginResponse, adminLogoutResponse, getProfileResponse } from "@/types/users";
+import type { adminLoginPayload, adminLoginResponse, adminLogoutResponse, getProfileResponse } from "@/types/auth";
 
 const API_URL = config.API_URL;
 

@@ -8,10 +8,10 @@ import type {
     UpdateUserResponse,
 } from "@/types/users";
 
-const API_URL = config.API_URL;
+const API_URL = config.API_URL + "/api/admin/users";
 
 export async function getAllUsers(): Promise<GetUsersResponse> {
-    const res = await fetch(`${API_URL}/api/admin/users`, {
+    const res = await fetch(`${API_URL}`, {
         credentials: "include",
     });
 
@@ -25,7 +25,7 @@ export async function getAllUsers(): Promise<GetUsersResponse> {
 }
 
 export async function createUser(payload: CreateUserPayload): Promise<CreateUserResponse> {
-    const res = await fetch(`${API_URL}/api/admin/users`, {
+    const res = await fetch(`${API_URL}`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -47,7 +47,7 @@ export async function updateUser(
     id: string,
     payload: UpdateUserPayload
 ): Promise<UpdateUserResponse> {
-    const res = await fetch(`${API_URL}/api/admin/users/${id}`, {
+    const res = await fetch(`${API_URL}/${id}`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
@@ -66,7 +66,7 @@ export async function updateUser(
 }
 
 export async function deleteUser(id: string): Promise<DeleteUserResponse> {
-    const res = await fetch(`${API_URL}/api/admin/users/${id}`, {
+    const res = await fetch(`${API_URL}/${id}`, {
         method: "DELETE",
         credentials: "include",
     });

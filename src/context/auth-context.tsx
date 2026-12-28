@@ -1,5 +1,5 @@
 import { getProfile } from "@/api/admin/auth";
-import type { getProfileResponse } from "@/types/users";
+import type { getProfileResponse } from "@/types/auth";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 type User = getProfileResponse["user"];
