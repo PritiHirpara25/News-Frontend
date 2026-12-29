@@ -30,7 +30,6 @@ export default function CategoryTable({
                         <TableHead className="w-16 px-6">No.</TableHead>
                         <TableHead className="px-6">Name</TableHead>
                         <TableHead className="px-6">Slug</TableHead>
-                        <TableHead className="px-6">Description</TableHead>
                         <TableHead className="px-6 text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -48,13 +47,6 @@ export default function CategoryTable({
 
                             <TableCell className="px-6 py-4 text-muted-foreground">
                                 {category.slug || "—"}
-                            </TableCell>
-
-                            <TableCell
-                                className="max-w-xs truncate px-6 py-4 text-muted-foreground"
-                                title={category.description}
-                            >
-                                {category.description}
                             </TableCell>
 
                             <TableCell className="px-6 py-4">
