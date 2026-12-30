@@ -1,50 +1,25 @@
 import { config } from "@/config/config";
+import apiRequest from "@/lib/api";
 import type { adminLoginPayload, adminLoginResponse, adminLogoutResponse, getProfileResponse } from "@/types/auth";
 
 const API_URL = config.API_URL;
 
 export async function login(payload: adminLoginPayload): Promise<adminLoginResponse> {
-    const res = await fetch(`${API_URL}/api/admin/login`, {
+    return await apiRequest(`${API_URL}/api/admin/login`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
         body: JSON.stringify(payload),
-        credentials: "include"
     });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-        throw new Error(data.message || "Login failed");
-    }
-
-    return data;
 }
 
 export async function logout(): Promise<adminLogoutResponse> {
-    const res = await fetch(`${API_URL}/api/admin/logout`, {
+    return await apiRequest(`${API_URL}/api/admin/logout`, {
         method: "POST",
-        credentials: "include"
     });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-        throw new Error(data.message || "Logout failed");
-    }
-
-    return data;
 }
 
 export async function getProfile(): Promise<getProfileResponse> {
-    const res = await fetch(`${API_URL}/api/admin/me`, { credentials: "include" });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-        throw new Error(data.message || "Failed to fetch profile");
-    }
-
-    return data;
+    return await apiRequest(`${API_URL}/api/admin/me`);
 }

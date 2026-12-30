@@ -1,4 +1,5 @@
 import { config } from "@/config/config";
+import apiRequest from "@/lib/api";
 import type {
     CreateArticlePayload,
     CreateArticleResponse,
@@ -11,17 +12,7 @@ import type {
 const API_URL = config.API_URL + "/api/admin/article";
 
 export async function getAllArticles(): Promise<GetArticlesResponse> {
-    const res = await fetch(`${API_URL}`, {
-        credentials: "include",
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-        throw new Error(data.message || "Failed to fetch articles");
-    }
-
-    return data;
+    return await apiRequest(`${API_URL}`);
 }
 
 export async function createArticle(payload: CreateArticlePayload): Promise<CreateArticleResponse> {
@@ -33,19 +24,10 @@ export async function createArticle(payload: CreateArticlePayload): Promise<Crea
     formData.append("category", payload.category);
     formData.append("image", payload.image);
 
-    const res = await fetch(`${API_URL}`, {
+    return await apiRequest(`${API_URL}`, {
         method: "POST",
-        credentials: "include",
         body: formData,
     });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-        throw new Error(data.message || "Failed to create article");
-    }
-
-    return data;
 }
 
 export async function updateArticle(id: string, payload: UpdateArticlePayload): Promise<UpdateArticleResponse> {
@@ -59,33 +41,15 @@ export async function updateArticle(id: string, payload: UpdateArticlePayload): 
         formData.append("image", payload.image);
     }
 
-    const res = await fetch(`${API_URL}/${id}`, {
+    return await apiRequest(`${API_URL}/${id}`, {
         method: "PUT",
-        credentials: "include",
-        body: formData
+        body: formData,
     });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-        throw new Error(data.message || "Failed to update article");
-    }
-
-    return data;
 
 }
 
 export async function deleteArticle(id: string): Promise<DeleteArticleResponse> {
-    const res = await fetch(`${API_URL}/${id}`, {
+    return await apiRequest(`${API_URL}/${id}`, {
         method: "DELETE",
-        credentials: "include",
     });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-        throw new Error(data.message || "Failed to delete article");
-    }
-
-    return data;
 }

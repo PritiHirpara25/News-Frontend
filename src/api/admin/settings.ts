@@ -1,20 +1,11 @@
 import { config } from "@/config/config";
+import apiRequest from "@/lib/api";
 import type { GetSettingsResponse, UpdateSettingsPayload, UpdateSettingsResponse } from "@/types/settings";
 
 const API_URL = config.API_URL + "/api/admin/settings";
 
 export async function getSettingsData(): Promise<GetSettingsResponse> {
-    const res = await fetch(`${API_URL}`, {
-        credentials: "include",
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-        throw new Error(data.message || "Failed to fetch settings");
-    }
-
-    return data;
+    return await apiRequest(`${API_URL}`);
 }
 
 export async function updateSettingsData(payload: UpdateSettingsPayload): Promise<UpdateSettingsResponse> {
@@ -27,17 +18,8 @@ export async function updateSettingsData(payload: UpdateSettingsPayload): Promis
     }
     formData.append("footer_description", payload.footer_description);
 
-    const res = await fetch(`${API_URL}`, {
+    return await apiRequest(`${API_URL}`, {
         method: "PUT",
-        credentials: "include",
-        body: formData
+        body: formData,
     });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-        throw new Error(data.message || "Failed to update settings");
-    }
-
-    return data;
 }

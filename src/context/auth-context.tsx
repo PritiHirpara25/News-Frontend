@@ -1,4 +1,5 @@
 import { getProfile } from "@/api/admin/auth";
+import { setUnauthorizedHandler } from "@/lib/api";
 import type { getProfileResponse } from "@/types/auth";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
@@ -48,6 +49,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         checkAuth();
     }, [])
+
+    useEffect(() => {
+        setUnauthorizedHandler(clearAuth)
+    }, []);
 
     return (
         <AuthContext.Provider value={{ user, loading, checkAuth, clearAuth }}>
