@@ -20,7 +20,7 @@ export default function CreateCategoryForm({ onSuccess }: CreateCategoryFormProp
 
     const [data, setData] = useState<CreateCategoryPayload>(initialFormState);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+    const [errors, setErrors] = useState<any>({});
 
     const handleChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -31,11 +31,16 @@ export default function CreateCategoryForm({ onSuccess }: CreateCategoryFormProp
             ...prev,
             [name]: value,
         }));
+
+        setErrors((prev: any) => ({
+            ...prev,
+            [name]: "",
+        }));
     };
 
     const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError("");
+        setErrors({});
         setLoading(true);
 
         try {
@@ -43,10 +48,8 @@ export default function CreateCategoryForm({ onSuccess }: CreateCategoryFormProp
 
             setData(initialFormState);
             onSuccess?.();
-        } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to create category"
-            );
+        } catch (err: any) {
+            setErrors(err.errors || {});
         } finally {
             setLoading(false);
         }
@@ -71,6 +74,10 @@ export default function CreateCategoryForm({ onSuccess }: CreateCategoryFormProp
                     value={data.name}
                     onChange={handleChange}
                 />
+
+                {errors.name && (
+                    <p className="text-sm text-destructive">{errors.name}</p>
+                )}
             </div>
 
             {/* Description */}
@@ -88,14 +95,11 @@ export default function CreateCategoryForm({ onSuccess }: CreateCategoryFormProp
                     value={data.description}
                     onChange={handleChange}
                 />
-            </div>
 
-            {/* Error Message */}
-            {error && (
-                <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                    {error}
-                </p>
-            )}
+                {errors.description && (
+                    <p className="text-sm text-destructive">{errors.description}</p>
+                )}
+            </div>
 
             {/* Submit Button */}
             <Button

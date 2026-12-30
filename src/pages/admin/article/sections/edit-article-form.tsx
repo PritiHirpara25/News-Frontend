@@ -32,7 +32,7 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
     });
     const [categories, setCategories] = useState<Category[]>([]);
     const [preview, setPreview] = useState(article.image?.url ?? "");
-    const [error, setError] = useState("");
+    const [errors, setErrors] = useState<any>({});
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
@@ -40,8 +40,8 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
             try {
                 const res = await getAllCategory();
                 setCategories(res.categories);
-            } catch (err) {
-                setError(err instanceof Error ? err.message : "Failed to fetch categories")
+            } catch (err: any) {
+                setErrors(err.errors || {});
             }
         }
 
@@ -61,6 +61,11 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
             ...prev,
             [name]: value,
         }));
+
+        setErrors((prev: any) => ({
+            ...prev,
+            [name]: "",
+        }));
     };
 
     const handleCategoryChange = (value: string | null) => {
@@ -69,6 +74,11 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
         setData((prev) => ({
             ...prev,
             category: value,
+        }));
+
+        setErrors((prev: any) => ({
+            ...prev,
+            category: "",
         }));
     };
 
@@ -79,6 +89,11 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
         setData((prev) => ({
             ...prev,
             image: file,
+        }));
+
+        setErrors((prev: any) => ({
+            ...prev,
+            image: "",
         }));
 
         setPreview(URL.createObjectURL(file));
@@ -96,10 +111,10 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
 
     const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError("");
+        setErrors({});
 
         if (!data.image && !preview) {
-            setError("Please upload an image");
+            setErrors({ image: "Please upload an image" });
             return;
         }
 
@@ -109,10 +124,8 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
             await updateArticle(article._id, data);
             onSuccess?.();
             setPreview("");
-        } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to update article"
-            );
+        } catch (err: any) {
+            setErrors(err.errors || {});
         } finally {
             setLoading(false);
         }
@@ -136,6 +149,10 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
                     value={data.title}
                     onChange={handleChange}
                 />
+
+                {errors.title && (
+                    <p className="text-sm text-destructive">{errors.title}</p>
+                )}
             </div>
 
             {/* Description (content) */}
@@ -152,6 +169,10 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
                     value={data.content}
                     onChange={handleChange}
                 />
+
+                {errors.content && (
+                    <p className="text-sm text-destructive">{errors.content}</p>
+                )}
             </div>
 
             {/* Category */}
@@ -177,6 +198,10 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
                         ))}
                     </SelectContent>
                 </Select>
+
+                {errors.category && (
+                    <p className="text-sm text-destructive">{errors.category}</p>
+                )}
             </div>
 
             {/* Image Upload */}
@@ -227,14 +252,11 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
                         </div>
                     )}
                 </div>
-            </div>
 
-            {/* Error Message */}
-            {error && (
-                <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                    {error}
-                </p>
-            )}
+                {errors.image && (
+                    <p className="text-sm text-destructive">{errors.image}</p>
+                )}
+            </div>
 
             {/* Submit Button */}
             <Button

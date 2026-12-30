@@ -27,7 +27,7 @@ export default function EditUserForm({ user, onSuccess }: EditUserFormProps) {
     });
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+    const [errors, setErrors] = useState<any>({});
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -35,6 +35,11 @@ export default function EditUserForm({ user, onSuccess }: EditUserFormProps) {
         setData((prev) => ({
             ...prev,
             [name]: value,
+        }));
+
+        setErrors((prev) => ({
+            ...prev,
+            [name]: "",
         }));
     };
 
@@ -45,11 +50,16 @@ export default function EditUserForm({ user, onSuccess }: EditUserFormProps) {
             ...prev,
             role: value,
         }));
+
+        setErrors((prev) => ({
+            ...prev,
+            role: "",
+        }));
     };
 
     const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError("");
+        setErrors({});
         setLoading(true);
 
         try {
@@ -62,9 +72,7 @@ export default function EditUserForm({ user, onSuccess }: EditUserFormProps) {
             await updateUser(user._id, payload);
             onSuccess?.();
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to update user"
-            );
+            setErrors(err.errors || {});
         } finally {
             setLoading(false);
         }
@@ -90,6 +98,10 @@ export default function EditUserForm({ user, onSuccess }: EditUserFormProps) {
                     value={data.fullname}
                     onChange={handleChange}
                 />
+
+                {errors.fullname && (
+                    <p className="text-sm text-destructive">{errors.fullname}</p>
+                )}
             </div>
 
             {/* Username (Disabled) */}
@@ -139,6 +151,10 @@ export default function EditUserForm({ user, onSuccess }: EditUserFormProps) {
                         )}
                     </button>
                 </div>
+
+                {errors.password && (
+                    <p className="text-sm text-destructive">{errors.password}</p>
+                )}
             </div>
 
             {/* Role */}
@@ -163,14 +179,11 @@ export default function EditUserForm({ user, onSuccess }: EditUserFormProps) {
                         <SelectItem value="admin">{formatUserRole("admin")}</SelectItem>
                     </SelectContent>
                 </Select>
-            </div>
 
-            {/* Error Message */}
-            {error && (
-                <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                    {error}
-                </p>
-            )}
+                {errors.role && (
+                    <p className="text-sm text-destructive">{errors.role}</p>
+                )}
+            </div>
 
             {/* Submit Button */}
             <Button

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { login } from "@/api/admin/auth";
-import type { adminLoginPayload } from "@/types/users";
+import type { adminLoginPayload } from "@/types/auth";
 import { useAuth } from "@/context/auth-context";
 
 const initialFormState: adminLoginPayload = {
@@ -15,7 +15,7 @@ const initialFormState: adminLoginPayload = {
 export default function LoginForm() {
     const [data, setData] = useState<adminLoginPayload>(initialFormState);
     const [showPassword, setShowPassword] = useState(false);
-    const [error, setError] = useState("");
+    const [errors, setErrors] = useState<any>({});
     const [loading, setLoading] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -25,13 +25,18 @@ export default function LoginForm() {
             ...prev,
             [name]: value,
         }));
+
+        setErrors((prev: any) => ({
+            ...prev,
+            [name]: ""
+        }));
     };
 
     const { checkAuth } = useAuth();
 
     const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError("");
+        setErrors({});
         setLoading(true);
 
         try {
@@ -42,9 +47,7 @@ export default function LoginForm() {
             setData(initialFormState);
             setShowPassword(false);
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to login"
-            );
+            setErrors(err.errors || {})
         } finally {
             setLoading(false);
         }
@@ -70,6 +73,10 @@ export default function LoginForm() {
                     value={data.username}
                     onChange={handleChange}
                 />
+
+                {errors.username && (
+                    <p className="text-sm text-destructive">{errors.username}</p>
+                )}
             </div>
 
             {/* Password */}
@@ -104,14 +111,11 @@ export default function LoginForm() {
                         )}
                     </button>
                 </div>
-            </div>
 
-            {/* Error Message */}
-            {error && (
-                <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                    {error}
-                </p>
-            )}
+                {errors.password && (
+                    <p className="text-sm text-destructive">{errors.password}</p>
+                )}
+            </div>
 
             {/* Submit Button */}
             <Button

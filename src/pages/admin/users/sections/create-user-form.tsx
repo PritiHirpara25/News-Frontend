@@ -29,7 +29,7 @@ export default function CreateUserForm({ onSuccess }: CreateUserFormProps) {
     const [data, setData] = useState<CreateUserPayload>(initialFormState);
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+    const [errors, setErrors] = useState<any>({});
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -37,6 +37,11 @@ export default function CreateUserForm({ onSuccess }: CreateUserFormProps) {
         setData((prev) => ({
             ...prev,
             [name]: value,
+        }));
+
+        setErrors((prev: any) => ({
+            ...prev,
+            [name]: ""
         }));
     };
 
@@ -47,11 +52,16 @@ export default function CreateUserForm({ onSuccess }: CreateUserFormProps) {
             ...prev,
             role: value,
         }));
+
+        setErrors((prev: any) => ({
+            ...prev,
+            role: ""
+        }));
     };
 
     const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError("");
+        setErrors({});
         setLoading(true);
 
         try {
@@ -61,9 +71,7 @@ export default function CreateUserForm({ onSuccess }: CreateUserFormProps) {
             setShowPassword(false);
             onSuccess?.();
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to create user"
-            );
+            setErrors(err.errors || {});
         } finally {
             setLoading(false);
         }
@@ -89,6 +97,10 @@ export default function CreateUserForm({ onSuccess }: CreateUserFormProps) {
                     value={data.fullname}
                     onChange={handleChange}
                 />
+
+                {errors.fullname && (
+                    <p className="text-sm text-destructive">{errors.fullname}</p>
+                )}
             </div>
 
             {/* Username */}
@@ -108,6 +120,10 @@ export default function CreateUserForm({ onSuccess }: CreateUserFormProps) {
                     value={data.username}
                     onChange={handleChange}
                 />
+
+                {errors.username && (
+                    <p className="text-sm text-destructive">{errors.username}</p>
+                )}
             </div>
 
             {/* Password */}
@@ -142,6 +158,10 @@ export default function CreateUserForm({ onSuccess }: CreateUserFormProps) {
                         )}
                     </button>
                 </div>
+
+                {errors.password && (
+                    <p className="text-sm text-destructive">{errors.password}</p>
+                )}
             </div>
 
             {/* Role */}
@@ -166,14 +186,11 @@ export default function CreateUserForm({ onSuccess }: CreateUserFormProps) {
                         <SelectItem value="admin">{formatUserRole("admin")}</SelectItem>
                     </SelectContent>
                 </Select>
-            </div>
 
-            {/* Error Message */}
-            {error && (
-                <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                    {error}
-                </p>
-            )}
+                {errors.role && (
+                    <p className="text-sm text-destructive">{errors.role}</p>
+                )}
+            </div>
 
             {/* Submit Button */}
             <Button

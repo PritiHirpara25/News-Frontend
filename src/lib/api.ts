@@ -24,7 +24,9 @@ const apiRequest = async (url: string, options: RequestInit = {}) => {
     }
 
     if (!res.ok) {
-        throw new Error(data?.message || "Request failed");
+        const error = new Error(data?.message || "Request failed");
+        (error as any).errors = data?.errors;
+        throw error;
     }
 
     return data;

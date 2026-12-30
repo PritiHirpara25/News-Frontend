@@ -33,17 +33,15 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
     const [preview, setPreview] = useState("");
     const [categories, setCategories] = useState<Category[]>([]);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+    const [errors, setErrors] = useState<any>({});
 
     useEffect(() => {
         const fetchCategories = async () => {
             try {
                 const res = await getAllCategory();
                 setCategories(res.categories);
-            } catch (err) {
-                setError(
-                    err instanceof Error ? err.message : "Failed to fetch categories"
-                );
+            } catch (err: any) {
+                setErrors(err.errors || {});
             }
         };
 
@@ -63,6 +61,11 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
             ...prev,
             [name]: value,
         }));
+
+        setErrors((prev: any) => ({
+            ...prev,
+            [name]: "",
+        }));
     };
 
     const handleCategoryChange = (value: string | null) => {
@@ -71,6 +74,11 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
         setData((prev) => ({
             ...prev,
             category: value,
+        }));
+
+        setErrors((prev: any) => ({
+            ...prev,
+            category: "",
         }));
     };
 
@@ -81,6 +89,11 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
         setData((prev) => ({
             ...prev,
             image: file,
+        }));
+
+        setErrors((prev: any) => ({
+            ...prev,
+            image: "",
         }));
 
         setPreview(URL.createObjectURL(file));
@@ -98,10 +111,10 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
 
     const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError("");
+        setErrors({});
 
         if (!data.image) {
-            setError("Please upload an image");
+            setErrors({ image: "Please upload an image" });
             return;
         }
 
@@ -118,10 +131,8 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
             setData(initialFormState);
             setPreview("");
             onSuccess?.();
-        } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to create article"
-            );
+        } catch (err: any) {
+            setErrors(err.errors || {});
         } finally {
             setLoading(false);
         }
@@ -144,6 +155,10 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
                     value={data.title}
                     onChange={handleChange}
                 />
+
+                {errors.title && (
+                    <p className="text-sm text-destructive">{errors.title}</p>
+                )}
             </div>
 
             {/* Description (content) */}
@@ -160,6 +175,10 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
                     value={data.content}
                     onChange={handleChange}
                 />
+
+                {errors.content && (
+                    <p className="text-sm text-destructive">{errors.content}</p>
+                )}
             </div>
 
             {/* Category */}
@@ -185,6 +204,10 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
                         ))}
                     </SelectContent>
                 </Select>
+
+                {errors.category && (
+                    <p className="text-sm text-destructive">{errors.category}</p>
+                )}
             </div>
 
             {/* Image Upload */}
@@ -235,14 +258,11 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
                         </div>
                     )}
                 </div>
-            </div>
 
-            {/* Error Message */}
-            {error && (
-                <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                    {error}
-                </p>
-            )}
+                {errors.image && (
+                    <p className="text-sm text-destructive">{errors.image}</p>
+                )}
+            </div>
 
             {/* Submit Button */}
             <Button
