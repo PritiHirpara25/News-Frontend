@@ -1,25 +1,58 @@
-import { useState } from "react";
-import { ImagePlus, Save, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ImagePlus, Loader2, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { getSettingsData, updateSettingsData } from "@/api/admin/settings";
+import { toast } from "@/components/toaster";
 
 interface SettingsFormData {
-    websiteTitle: string;
-    logo: File | null;
-    footerDescription: string;
+    website_title: string;
+    website_logo: File | null;
+    footer_description: string;
 }
 
 const initialFormState: SettingsFormData = {
-    websiteTitle: "",
-    logo: null,
-    footerDescription: "",
+    website_title: "",
+    website_logo: null,
+    footer_description: "",
 };
 
 export default function SettingsForm() {
+
     const [data, setData] = useState<SettingsFormData>(initialFormState);
     const [preview, setPreview] = useState("");
+    const [fetching, setFetching] = useState(true);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        const fetchSettings = async () => {
+            try {
+                
+                const res = await getSettingsData();
+                
+                if (res.settings) {
+                    setData({
+                        website_title: res.settings.website_title,
+                        website_logo: null,
+                        footer_description: res.settings.footer_description,
+                    });
+                    setPreview(res.settings.website_logo?.url ?? "");
+                }
+                
+            } catch (err) {
+                setError(
+                    err instanceof Error ? err.message : "Failed to fetch settings"
+                );
+            } finally {
+                setFetching(false);
+            }
+        };
+
+        fetchSettings();
+    }, []);
 
     const handleChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -38,57 +71,97 @@ export default function SettingsForm() {
 
         setData((prev) => ({
             ...prev,
-            logo: file,
+            website_logo: file,
         }));
 
         setPreview(URL.createObjectURL(file));
+        e.target.value = "";
     };
 
     const removeLogo = () => {
         setData((prev) => ({
             ...prev,
-            logo: null,
+            website_logo: null,
         }));
 
         setPreview("");
     };
 
-    const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setError("");
 
-        console.log(data);
+        if (!data.website_logo && !preview) {
+            setError("Please upload a website logo");
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            const res = await updateSettingsData(data);
+
+            setData({
+                website_title: res.settings.website_title,
+                website_logo: null,
+                footer_description: res.settings.footer_description,
+            });
+
+            setPreview(res.settings.website_logo?.url ?? "");
+
+            toast.add({
+                title: "Settings updated successfully",
+                type: "success"
+            });
+
+        } catch (err) {
+            setError(
+                err instanceof Error ? err.message : "Failed to update settings"
+            );
+        } finally {
+            setLoading(false);
+        }
     };
+
+    if (fetching) {
+        return (
+            <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+                <Loader2 size={18} className="animate-spin" />
+                Loading settings...
+            </div>
+        );
+    }
 
     return (
         <form onSubmit={handleSubmit} className="space-y-5">
 
             {/* Website Title */}
             <div className="space-y-2">
-                <Label htmlFor="websiteTitle">
+                <Label htmlFor="website_title">
                     Website Title
                 </Label>
 
                 <Input
-                    id="websiteTitle"
-                    name="websiteTitle"
+                    id="website_title"
+                    name="website_title"
                     type="text"
                     placeholder="Enter website title"
                     required
                     className="h-11 rounded-xl"
-                    value={data.websiteTitle}
+                    value={data.website_title}
                     onChange={handleChange}
                 />
             </div>
 
             {/* Website Logo */}
             <div className="space-y-2">
-                <Label htmlFor="logo">
+                <Label htmlFor="website_logo">
                     Website Logo
                 </Label>
 
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                     <label
-                        htmlFor="logo"
+                        htmlFor="website_logo"
                         className="flex h-32 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-input bg-muted/30 transition hover:border-primary hover:bg-primary/5 sm:w-48"
                     >
                         <ImagePlus className="size-7 text-muted-foreground" />
@@ -102,8 +175,8 @@ export default function SettingsForm() {
                         </span>
 
                         <Input
-                            id="logo"
-                            name="logo"
+                            id="website_logo"
+                            name="website_logo"
                             type="file"
                             accept="image/png,image/jpeg,image/svg+xml,image/webp"
                             className="hidden"
@@ -116,7 +189,7 @@ export default function SettingsForm() {
                         <div className="relative flex h-32 w-32 items-center justify-center rounded-xl border bg-muted/30 p-3">
                             <img
                                 src={preview}
-                                alt="Website logo preview"
+                                alt="Website website_logo preview"
                                 className="max-h-full max-w-full object-contain"
                             />
 
@@ -124,7 +197,7 @@ export default function SettingsForm() {
                                 type="button"
                                 onClick={removeLogo}
                                 className="absolute -right-2 -top-2 flex size-7 cursor-pointer items-center justify-center rounded-full bg-destructive text-white shadow transition hover:bg-destructive/90"
-                                aria-label="Remove logo"
+                                aria-label="Remove website_logo"
                             >
                                 <X size={15} />
                             </button>
@@ -135,30 +208,48 @@ export default function SettingsForm() {
 
             {/* Footer Description */}
             <div className="space-y-2">
-                <Label htmlFor="footerDescription">
+                <Label htmlFor="footer_description">
                     Footer Description
                 </Label>
 
                 <Textarea
-                    id="footerDescription"
-                    name="footerDescription"
+                    id="footer_description"
+                    name="footer_description"
                     placeholder="Enter footer description..."
                     rows={4}
                     required
                     className="min-h-28 resize-none rounded-xl p-3"
-                    value={data.footerDescription}
+                    value={data.footer_description}
                     onChange={handleChange}
                 />
             </div>
+
+            {/* Error Message */}
+            {error && (
+                <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                    {error}
+                </p>
+            )}
 
             {/* Submit Button */}
             <div className="flex justify-end border-t pt-5">
                 <Button
                     type="submit"
+                    disabled={loading}
                     className="h-11 rounded-xl px-6 text-sm font-semibold"
                 >
-                    <Save size={17} className="mr-2" />
-                    Save Settings
+                    {loading ? (
+                        <>
+                            <Loader2 size={17} className="mr-2 animate-spin" />
+                            Updating...
+                        </>
+                    ) : (
+                        <>
+                            <Save size={17} className="mr-2" />
+                            Save Settings
+                        </>
+                    )
+                    }
                 </Button>
             </div>
 
