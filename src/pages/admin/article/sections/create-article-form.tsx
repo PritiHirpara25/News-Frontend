@@ -20,6 +20,8 @@ interface CreateArticleFormProps {
     onSuccess?: () => void;
 }
 
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
+
 const initialFormState: ArticleFormData = {
     title: "",
     content: "",
@@ -86,6 +88,15 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
         const file = e.target.files?.[0];
         if (!file) return;
 
+        if (file.size > MAX_IMAGE_SIZE) {
+            setErrors((prev: any) => ({
+                ...prev,
+                image: "Image size must be less than 5MB",
+            }));
+            e.target.value = "";
+            return;
+        }
+
         setData((prev) => ({
             ...prev,
             image: file,
@@ -132,7 +143,11 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
             setPreview("");
             onSuccess?.();
         } catch (err: any) {
-            setErrors(err.errors || {});
+            setErrors(
+                err.errors || {
+                    general: err.message || "Failed to create article",
+                }
+            );
         } finally {
             setLoading(false);
         }
@@ -226,7 +241,7 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
                         </span>
 
                         <span className="text-xs text-muted-foreground">
-                            PNG, JPG or WEBP
+                            PNG, JPG or WEBP (max 5MB)
                         </span>
 
                         <Input
@@ -263,6 +278,10 @@ export default function CreateArticleForm({ onSuccess }: CreateArticleFormProps)
                     <p className="text-sm text-destructive">{errors.image}</p>
                 )}
             </div>
+
+            {errors.general && (
+                <p className="text-sm text-destructive">{errors.general}</p>
+            )}
 
             {/* Submit Button */}
             <Button

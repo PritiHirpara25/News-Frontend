@@ -17,6 +17,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { getAllCategory } from "@/api/admin/category";
 import { updateArticle } from "@/api/admin/article";
 
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
+
 interface EditArticleFormProps {
     article: Article;
     onSuccess?: () => void;
@@ -86,6 +88,15 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
         const file = e.target.files?.[0];
         if (!file) return;
 
+        if (file.size > MAX_IMAGE_SIZE) {
+            setErrors((prev: any) => ({
+                ...prev,
+                image: "Image size must be less than 5MB",
+            }));
+            e.target.value = "";
+            return;
+        }
+
         setData((prev) => ({
             ...prev,
             image: file,
@@ -125,7 +136,11 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
             onSuccess?.();
             setPreview("");
         } catch (err: any) {
-            setErrors(err.errors || {});
+            setErrors(
+                err.errors || {
+                    general: err.message || "Failed to update article",
+                }
+            );
         } finally {
             setLoading(false);
         }
@@ -220,7 +235,7 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
                         </span>
 
                         <span className="text-xs text-muted-foreground">
-                            PNG, JPG or WEBP
+                            PNG, JPG or WEBP (max 5MB)
                         </span>
 
                         <Input
@@ -257,6 +272,10 @@ export default function EditArticleForm({ article, onSuccess }: EditArticleFormP
                     <p className="text-sm text-destructive">{errors.image}</p>
                 )}
             </div>
+
+            {errors.general && (
+                <p className="text-sm text-destructive">{errors.general}</p>
+            )}
 
             {/* Submit Button */}
             <Button

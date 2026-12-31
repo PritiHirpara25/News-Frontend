@@ -13,6 +13,8 @@ interface SettingsFormData {
     footer_description: string;
 }
 
+const MAX_LOGO_SIZE = 5 * 1024 * 1024; // 5MB
+
 const initialFormState: SettingsFormData = {
     website_title: "",
     website_logo: null,
@@ -25,7 +27,7 @@ export default function SettingsForm() {
     const [preview, setPreview] = useState("");
     const [fetching, setFetching] = useState(true);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+    const [errors, setErrors] = useState<any>({});
 
     useEffect(() => {
         const fetchSettings = async () => {
@@ -43,9 +45,9 @@ export default function SettingsForm() {
                 }
                 
             } catch (err) {
-                setError(
-                    err instanceof Error ? err.message : "Failed to fetch settings"
-                );
+                setErrors({
+                    general: err instanceof Error ? err.message : "Failed to fetch settings",
+                });
             } finally {
                 setFetching(false);
             }
@@ -63,15 +65,34 @@ export default function SettingsForm() {
             ...prev,
             [name]: value,
         }));
+
+        setErrors((prev: any) => ({
+            ...prev,
+            [name]: "",
+        }));
     };
 
     const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
+        if (file.size > MAX_LOGO_SIZE) {
+            setErrors((prev: any) => ({
+                ...prev,
+                website_logo: "Logo size must be less than 5MB",
+            }));
+            e.target.value = "";
+            return;
+        }
+
         setData((prev) => ({
             ...prev,
             website_logo: file,
+        }));
+
+        setErrors((prev: any) => ({
+            ...prev,
+            website_logo: "",
         }));
 
         setPreview(URL.createObjectURL(file));
@@ -89,10 +110,10 @@ export default function SettingsForm() {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError("");
+        setErrors({});
 
         if (!data.website_logo && !preview) {
-            setError("Please upload a website logo");
+            setErrors({ website_logo: "Please upload a website logo" });
             return;
         }
 
@@ -114,9 +135,11 @@ export default function SettingsForm() {
                 type: "success"
             });
 
-        } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to update settings"
+        } catch (err: any) {
+            setErrors(
+                err.errors || {
+                    general: err instanceof Error ? err.message : "Failed to update settings",
+                }
             );
         } finally {
             setLoading(false);
@@ -151,6 +174,10 @@ export default function SettingsForm() {
                     value={data.website_title}
                     onChange={handleChange}
                 />
+
+                {errors.website_title && (
+                    <p className="text-sm text-destructive">{errors.website_title}</p>
+                )}
             </div>
 
             {/* Website Logo */}
@@ -171,7 +198,7 @@ export default function SettingsForm() {
                         </span>
 
                         <span className="text-xs text-muted-foreground">
-                            PNG, JPG or SVG
+                            PNG, JPG or SVG (max 5MB)
                         </span>
 
                         <Input
@@ -204,6 +231,10 @@ export default function SettingsForm() {
                         </div>
                     )}
                 </div>
+
+                {errors.website_logo && (
+                    <p className="text-sm text-destructive">{errors.website_logo}</p>
+                )}
             </div>
 
             {/* Footer Description */}
@@ -222,12 +253,16 @@ export default function SettingsForm() {
                     value={data.footer_description}
                     onChange={handleChange}
                 />
+
+                {errors.footer_description && (
+                    <p className="text-sm text-destructive">{errors.footer_description}</p>
+                )}
             </div>
 
             {/* Error Message */}
-            {error && (
+            {errors.general && (
                 <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                    {error}
+                    {errors.general}
                 </p>
             )}
 
