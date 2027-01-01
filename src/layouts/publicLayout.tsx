@@ -1,13 +1,41 @@
-
-import { useState } from "react";
-
+import { getNews } from "@/api/public/news";
 import PublicHeader from "@/components/public/publicHeader";
 import PublicSidebar from "@/components/public/publicSidebar";
-
+import type { Category } from "@/types/category";
+import type { News } from "@/types/news";
+import type { Settings } from "@/types/settings";
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 
 const PublicLayout = () => {
+
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [news, setNews] = useState<News[]>([]);
+    const [latestNews, setLatestNews] = useState<News[]>([]);
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [settings, setSettings] = useState<Settings | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    const fetchNews = async () => {
+        setLoading(true);
+        setError("");
+        try {
+            const res = await getNews();
+            setNews(res.news);
+            setCategories(res.categories);
+            setLatestNews(res.latestNews);
+            setSettings(res.settings);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Failed to fetch")
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        fetchNews();
+    }, [])
 
     return (
         <div className="flex h-screen flex-col overflow-hidden bg-background">
@@ -15,13 +43,14 @@ const PublicLayout = () => {
             {/* Header */}
             <PublicHeader
                 onMenuClick={() => setIsSidebarOpen(true)}
+                settings={settings}
             />
 
             <div className="relative flex min-h-0 flex-1">
 
                 {/* Desktop Sidebar */}
                 <div className="hidden md:block">
-                    <PublicSidebar />
+                    <PublicSidebar categories={categories} settings={settings} />
                 </div>
 
                 {/* Mobile Sidebar Overlay */}
@@ -36,6 +65,8 @@ const PublicLayout = () => {
                         >
                             <PublicSidebar
                                 onClose={() => setIsSidebarOpen(false)}
+                                categories={categories}
+                                settings={settings}
                             />
                         </div>
                     </div>
@@ -43,7 +74,7 @@ const PublicLayout = () => {
 
                 {/* Main Content */}
                 <main className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 bg-muted/40">
-                    <Outlet />
+                    <Outlet context={{ news, loading, error, fetchNews, latestNews }} />
                 </main>
 
             </div>

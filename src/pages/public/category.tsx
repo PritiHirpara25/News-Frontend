@@ -1,0 +1,109 @@
+import { getNewsByCategory } from "@/api/public/news";
+import type { News } from "@/types/news";
+import { useCallback, useEffect, useState } from "react"
+import { useParams } from "react-router-dom";
+import NewsCard from "./sections/news-card";
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader2, Newspaper } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export default function CategoryPage() {
+
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [news, setNews] = useState<News[]>([]);
+
+    const { slug } = useParams();
+
+    const fetchNewsByCategory = useCallback(async () => {
+        if (!slug) return;
+
+        setLoading(true);
+        setError("");
+        try {
+            const res = await getNewsByCategory(slug);
+            setNews(res.news);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Failed to fetch category news");
+        } finally {
+            setLoading(false);
+        }
+    }, [slug])
+
+    useEffect(() => {
+        fetchNewsByCategory();
+    }, [fetchNewsByCategory]);
+
+    return (
+        <div>
+            {loading ? (
+                <Card>
+                    <CardContent className="flex items-center justify-center gap-2 py-16">
+                        <Loader2 size={20} className="animate-spin" />
+                        <span className="text-sm text-muted-foreground">
+                            Loading news...
+                        </span>
+                    </CardContent>
+                </Card>
+            ) : error ? (
+                <Card>
+                    <CardContent className="flex flex-col items-center gap-3 py-16">
+                        <Newspaper size={40} className="text-muted-foreground" />
+
+                        <p className="text-sm text-destructive">
+                            {error}
+                        </p>
+
+                        <Button variant="outline" onClick={fetchNewsByCategory}>
+                            Retry
+                        </Button>
+                    </CardContent>
+                </Card>
+            ) : news.length === 0 ? (
+                <Card>
+                    <CardContent className="flex flex-col items-center gap-3 py-16">
+                        <Newspaper size={40} className="text-muted-foreground" />
+
+                        <h2 className="font-semibold">
+                            No news found
+                        </h2>
+
+                        <p className="text-sm text-muted-foreground">
+                            There are no published articles in this category yet.
+                        </p>
+                    </CardContent>
+                </Card>
+            ) : (
+                <>
+
+                    {/* All News */}
+                    <section className="min-w-0">
+
+                        <div className="mb-6 flex items-center justify-between">
+                            <div>
+                                <p className="mb-1 text-sm font-medium text-primary">
+                                    EXPLORE ARTICLES
+                                </p>
+
+                                <h2 className="text-2xl font-bold">
+                                    {news[0]?.category?.name || slug} News
+                                </h2>
+                            </div>
+
+                            <span className="text-sm text-slate-500">
+                                {news.length} Articles
+                            </span>
+                        </div>
+
+                        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                            {news.map((item) => (
+                                <NewsCard item={item} key={item._id} />
+                            ))}
+                        </div>
+
+                    </section>
+                </>
+            )}
+        </div>
+    )
+}

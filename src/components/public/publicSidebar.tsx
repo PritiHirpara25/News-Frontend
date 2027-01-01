@@ -1,37 +1,26 @@
-
+import type { Category } from "@/types/category";
+import { Button } from "@/components/ui/button";
 import {
-    BriefcaseBusiness,
-    Clapperboard,
-    Cpu,
     Globe,
-    Heart,
     Home,
-    Trophy,
-    X,
+    Newspaper,
+    X
 } from "lucide-react";
-
 import { NavLink } from "react-router-dom";
+import type { Settings } from "@/types/settings";
 
 interface PublicSidebarProps {
     onClose?: () => void;
+    categories: Category[];
+    settings: Settings
 }
 
-const categories = [
-    { name: "Business", slug: "business", icon: BriefcaseBusiness },
-    { name: "Technology", slug: "technology", icon: Cpu },
-    { name: "Sports", slug: "sports", icon: Trophy },
-    { name: "Entertainment", slug: "entertainment", icon: Clapperboard },
-    { name: "Politics", slug: "politics", icon: Globe },
-    { name: "Lifestyle", slug: "lifestyle", icon: Heart },
-];
+const PublicSidebar = ({ onClose, categories, settings }: PublicSidebarProps) => {
 
-const PublicSidebar = ({ onClose }: PublicSidebarProps) => {
-    
     const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-        `flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition-all duration-200 ${
-            isActive
-                ? "bg-primary/10 font-semibold text-primary"
-                : "font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+        `flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition-all duration-200 ${isActive
+            ? "bg-primary/10 font-semibold text-primary"
+            : "font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
         }`;
 
     return (
@@ -41,14 +30,16 @@ const PublicSidebar = ({ onClose }: PublicSidebarProps) => {
             <div className="flex items-center justify-between border-b p-4 md:hidden">
                 <span className="text-sm font-bold">Navigation</span>
 
-                <button
+                <Button
+                    variant="ghost"
+                    size="icon"
                     type="button"
                     onClick={onClose}
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent"
                     aria-label="Close navigation"
                 >
                     <X size={20} />
-                </button>
+                </Button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-4">
@@ -78,11 +69,11 @@ const PublicSidebar = ({ onClose }: PublicSidebarProps) => {
 
                     <nav className="space-y-1">
                         {categories.map((category) => {
-                            const Icon = category.icon;
+                            const Icon = Newspaper;
 
                             return (
                                 <NavLink
-                                    key={category.slug}
+                                    key={category._id}
                                     to={`/category/${category.slug}`}
                                     onClick={onClose}
                                     className={navLinkClass}
@@ -114,7 +105,7 @@ const PublicSidebar = ({ onClose }: PublicSidebarProps) => {
             {/* Sidebar Footer */}
             <div className="border-t p-4">
                 <p className="text-center text-xs text-muted-foreground">
-                    © 2026 News CMS. All rights reserved.
+                    {settings?.footer_description ? settings?.footer_description : "© 2026 News CMS. All rights reserved."}
                 </p>
             </div>
         </aside>

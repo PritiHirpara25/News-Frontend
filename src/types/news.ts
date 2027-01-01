@@ -1,0 +1,44 @@
+import type { Category } from "./category";
+import type { Settings } from "./settings";
+import type { User } from "./users";
+
+export interface News {
+    _id: string,
+    title: string,
+    content: string,
+    category: Category,
+    author: User,
+    image: {
+        url: string,
+        public_id: string
+    },
+    createdAt: string
+}
+
+export interface GetNewsResponse {
+    message: string,
+    news: News[],
+    categories: Category[],
+    latestNews: News[],
+    settings: Settings
+}
+
+export interface GetNewsByCategoryResponse {
+    message: string,
+    news: News[]
+}
+
+export interface GetNewsByAuthorResponse {
+    message: string,
+    news: News[]
+}
+
+export interface getSingleNewsResponse {
+    message: string,
+    news: News
+}
+
+export interface SearchNewsResponse {
+    message: string,
+    news: News[]
+}

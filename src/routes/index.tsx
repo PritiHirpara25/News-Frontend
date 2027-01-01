@@ -11,8 +11,10 @@ import Comments from "@/pages/admin/comments";
 import Dashboard from "@/pages/admin/dashboard";
 import Setting from "@/pages/admin/settings";
 import Users from "@/pages/admin/users";
+import AuthorPage from "@/pages/public/author";
+import CategoryPage from "@/pages/public/category";
 import Home from "@/pages/public/home";
-import SingleUser from "@/pages/public/single-user";
+import SingleNewsPage from "@/pages/public/single-news";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 const router = createBrowserRouter([
@@ -89,9 +91,16 @@ const router = createBrowserRouter([
                 handle: { title: "Home" },
             },
             {
-                path: "users/:id",
-                element: <SingleUser />,
-                handle: { title: "Single User" },
+                path: "category/:slug",
+                element: <CategoryPage />
+            },
+            {
+                path: "author/:id",
+                element: <AuthorPage />,
+            },
+            {
+                path: "news/:id",
+                element: <SingleNewsPage />,
             },
         ],
     },

@@ -1,51 +1,35 @@
 
-import { useState } from "react";
-import { Search, Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import Logo from "../logo";
-import { Input } from "../ui/input";
+import type { Settings } from "@/types/settings";
 
 interface PublicHeaderProps {
     onMenuClick: () => void;
+    settings?: Settings;
 }
 
-const PublicHeader = ({ onMenuClick }: PublicHeaderProps) => {
-    const [isSearchOpen, setIsSearchOpen] = useState(false);
-
+const PublicHeader = ({ onMenuClick, settings }: PublicHeaderProps) => {
     return (
         <header className="sticky top-0 z-50 shrink-0 border-b bg-background">
-            <div className="mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
+            <div className="mx-auto flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6 md:justify-center">
 
                 {/* Logo */}
-                <Logo to="/" />
-
-                {/* Desktop Search */}
-                <div className="relative mx-8 hidden max-w-lg flex-1 md:block">
-                    <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-
-                    <Input
-                        placeholder="Search news..."
-                        className="h-10 rounded-xl bg-muted/50 pl-10"
-                    />
-                </div>
+                {settings?.website_logo?.url ? (
+                    <Link to="/" className="flex items-center">
+                        <img
+                            src={settings.website_logo.url}
+                            alt={settings.website_title || "logo"}
+                            className="h-10 w-auto object-contain"
+                        />
+                    </Link>
+                ) : (
+                    <Logo to="/" />
+                )}
 
                 {/* Mobile Actions */}
                 <div className="flex items-center gap-1 md:hidden">
-
-                    {/* Search Toggle */}
-                    <button
-                        type="button"
-                        onClick={() => setIsSearchOpen((prev) => !prev)}
-                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent"
-                        aria-label="Toggle search"
-                    >
-                        {isSearchOpen ? (
-                            <X size={21} />
-                        ) : (
-                            <Search size={21} />
-                        )}
-                    </button>
-
                     {/* Menu Toggle */}
                     <button
                         type="button"
@@ -57,21 +41,6 @@ const PublicHeader = ({ onMenuClick }: PublicHeaderProps) => {
                     </button>
                 </div>
             </div>
-
-            {/* Mobile Search */}
-            {isSearchOpen && (
-                <div className="border-t px-4 py-3 md:hidden">
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-
-                        <Input
-                            placeholder="Search news..."
-                            autoFocus
-                            className="h-11 rounded-xl bg-muted/50 pl-10"
-                        />
-                    </div>
-                </div>
-            )}
         </header>
     );
 };
