@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 import React, { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import NewsCard from "./sections/news-card";
-import RecentNewsCard from "./sections/recent-news-card";
+import NewsCard from "./sections/news/news-card";
+import RecentNewsCard from "./sections/news/recent-news-card";
 import { searchNews } from "@/api/public/news";
 import PageNavigator from "@/components/pageNavigator";
 

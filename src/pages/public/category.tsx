@@ -2,7 +2,7 @@ import { getNewsByCategory } from "@/api/public/news";
 import type { News, PaginationType } from "@/types/news";
 import { useCallback, useEffect, useState } from "react"
 import { useParams, useSearchParams } from "react-router-dom";
-import NewsCard from "./sections/news-card";
+import NewsCard from "./sections/news/news-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";

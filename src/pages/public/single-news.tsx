@@ -12,11 +12,16 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
+import CommentForm from "./sections/comments/comment-form";
+import CommentList from "./sections/comment-list";
+import type { Comments } from "@/types/comment";
 
 export default function SingleNewsPage() {
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [news, setNews] = useState<News>();
+    const [comments, setcomments] = useState<Comments[]>([]);
 
     const { id } = useParams();
 
@@ -29,6 +34,7 @@ export default function SingleNewsPage() {
         try {
             const res = await getSingleNews(id);
             setNews(res.news);
+            setcomments(res.comments)
         } catch (err) {
             setError(
                 err instanceof Error
@@ -134,6 +140,12 @@ export default function SingleNewsPage() {
                     {news.content}
                 </div>
             </div>
+
+            {/* Comment Form */}
+            <CommentForm />
+
+            {/* Approved Comments */}
+            {comments.length > 0 && <CommentList comments={comments} />}
 
         </article>
     );

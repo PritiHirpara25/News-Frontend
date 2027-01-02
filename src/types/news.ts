@@ -1,4 +1,5 @@
 import type { Category } from "./category";
+import type { Comments } from "./comment";
 import type { Settings } from "./settings";
 import type { User } from "./users";
 
@@ -44,7 +45,8 @@ export interface GetNewsByAuthorResponse {
 
 export interface getSingleNewsResponse {
     message: string,
-    news: News
+    news: News,
+    comments: Comments[]
 }
 
 export interface SearchNewsResponse {
