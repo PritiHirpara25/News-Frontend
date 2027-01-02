@@ -17,20 +17,16 @@ interface PageNavigatorProps {
 
 export default function PageNavigator({ className, pagination, setPage }: PageNavigatorProps) {
 
-    if (!pagination) return null;
-    if (pagination.totalPages <= 1) return null;
+    if (!pagination || pagination.totalPages <= 1) return null;
 
     const { currentPage, totalPages } = pagination;
 
-    // Show up to 3 pages around currentPage
-    let startPage = currentPage - 1;
-    if (startPage < 1) startPage = 1;
-    if (startPage + 2 > totalPages) startPage = Math.max(1, totalPages - 2);
+    const startPage = Math.max(1, Math.min(currentPage - 1, totalPages - 2));
+    const pages = Array.from(
+        { length: Math.min(3, totalPages) },
+        (_, i) => startPage + i
+    );
 
-    const pages: number[] = [];
-    for (let page = startPage; page <= Math.min(totalPages, startPage + 2); page++) {
-        pages.push(page);
-    }
     const lastVisiblePage = pages[pages.length - 1];
 
     return (

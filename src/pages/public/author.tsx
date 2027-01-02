@@ -13,6 +13,7 @@ export default function AuthorPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [news, setNews] = useState<News[]>([]);
+    
     const [searchParams, setSearchParams] = useSearchParams();
     const page = Number(searchParams.get("page")) || 1;
     const setPage = (newPage: number) => setSearchParams({ page: String(newPage) });
