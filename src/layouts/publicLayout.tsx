@@ -5,7 +5,7 @@ import type { Category } from "@/types/category";
 import type { News } from "@/types/news";
 import type { Settings } from "@/types/settings";
 import { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useSearchParams } from "react-router-dom";
 
 const PublicLayout = () => {
 
@@ -16,16 +16,27 @@ const PublicLayout = () => {
     const [settings, setSettings] = useState<Settings | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [pagination, setPagination] = useState<{
+        currentPage: number,
+        totalPages: number,
+        totalNews: number,
+        limit: number
+    }>();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const page = Number(searchParams.get("page")) || 1;
+    const setPage = (newPage: number) => setSearchParams({ page: String(newPage) });
+    const [limit] = useState(6);
 
     const fetchNews = async () => {
         setLoading(true);
         setError("");
         try {
-            const res = await getNews();
+            const res = await getNews(page, limit);
             setNews(res.news);
             setCategories(res.categories);
             setLatestNews(res.latestNews);
             setSettings(res.settings);
+            setPagination(res.pagination);
         } catch (err) {
             setError(err instanceof Error ? err.message : "Failed to fetch")
         } finally {
@@ -35,7 +46,7 @@ const PublicLayout = () => {
 
     useEffect(() => {
         fetchNews();
-    }, [])
+    }, [page])
 
     return (
         <div className="flex h-screen flex-col overflow-hidden bg-background">
@@ -74,7 +85,7 @@ const PublicLayout = () => {
 
                 {/* Main Content */}
                 <main className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 bg-muted/40">
-                    <Outlet context={{ news, loading, error, fetchNews, latestNews }} />
+                    <Outlet context={{ news, loading, error, fetchNews, latestNews, pagination, setPage }} />
                 </main>
 
             </div>

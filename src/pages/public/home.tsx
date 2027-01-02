@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { Category } from "@/types/category";
-import type { News } from "@/types/news";
+import type { News, PaginationType } from "@/types/news";
 import {
     Clock,
     Loader2,
@@ -14,15 +14,18 @@ import { useOutletContext } from "react-router-dom";
 import NewsCard from "./sections/news-card";
 import RecentNewsCard from "./sections/recent-news-card";
 import { searchNews } from "@/api/public/news";
+import PageNavigator from "@/components/pageNavigator";
 
 export default function Home() {
 
-    const { news, loading, error, fetchNews, latestNews } = useOutletContext<{
+    const { news, loading, error, fetchNews, latestNews, pagination, setPage } = useOutletContext<{
         news: News[];
         categories: Category[];
         loading: boolean;
         error: string;
-        latestNews: News[]
+        latestNews: News[],
+        pagination?: PaginationType;
+        setPage: (page: number) => void;
         fetchNews: () => Promise<void>
     }>();
 
@@ -33,6 +36,7 @@ export default function Home() {
 
     const handleSearch = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setPage(1)
         try {
             setSearchLoading(true);
             setSearchError("");
@@ -164,6 +168,7 @@ export default function Home() {
                                     ))}
                                 </div>
 
+                                <PageNavigator className="mt-8" pagination={pagination} setPage={setPage} />
                             </section>
 
                             {/* Recent News */}
@@ -194,9 +199,8 @@ export default function Home() {
 
                         </>
                     )}
-
                 </div>
             </div>
         </div>
-    );
+    )
 }

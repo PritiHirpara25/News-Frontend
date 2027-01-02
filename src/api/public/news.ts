@@ -4,16 +4,16 @@ import type { GetNewsByAuthorResponse, GetNewsByCategoryResponse, GetNewsRespons
 
 const API_URL = config.API_URL + "/api/news";
 
-export const getNews = async (): Promise<GetNewsResponse> => {
-    return await apiRequest(`${API_URL}`);
+export const getNews = async (page: number, limit?: number): Promise<GetNewsResponse> => {
+    return await apiRequest(`${API_URL}?page=${page}&limit=${limit}`);
 }
 
-export const getNewsByCategory = async (slug: string): Promise<GetNewsByCategoryResponse> => {
-    return await apiRequest(`${API_URL}/category/${slug}`)
+export const getNewsByCategory = async (slug: string, page: number, limit?: number): Promise<GetNewsByCategoryResponse> => {
+    return await apiRequest(`${API_URL}/category/${slug}?page=${page}&limit=${limit}`)
 }
 
-export const getNewsByAuthor = async (id: string): Promise<GetNewsByAuthorResponse> => {
-    return await apiRequest(`${API_URL}/author/${id}`)
+export const getNewsByAuthor = async (id: string, page: number, limit?: number): Promise<GetNewsByAuthorResponse> => {
+    return await apiRequest(`${API_URL}/author/${id}?page=${page}&limit=${limit}`)
 }
 
 export const getSingleNews = async (id: string): Promise<getSingleNewsResponse> => {

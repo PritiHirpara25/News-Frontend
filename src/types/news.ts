@@ -14,23 +14,32 @@ export interface News {
     },
     createdAt: string
 }
+export interface PaginationType {
+    currentPage: number,
+    totalPages: number,
+    totalNews: number,
+    limit: number
+}
 
 export interface GetNewsResponse {
     message: string,
     news: News[],
     categories: Category[],
     latestNews: News[],
-    settings: Settings
+    settings: Settings,
+    pagination: PaginationType
 }
 
 export interface GetNewsByCategoryResponse {
-    message: string,
-    news: News[]
+    message: string
+    news: News[];
+    pagination: PaginationType
 }
 
 export interface GetNewsByAuthorResponse {
-    message: string,
-    news: News[]
+    message: string;
+    news: News[];
+    pagination: PaginationType;
 }
 
 export interface getSingleNewsResponse {

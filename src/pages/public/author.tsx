@@ -1,17 +1,23 @@
 import { getNewsByAuthor } from "@/api/public/news";
-import type { News } from "@/types/news";
+import type { News, PaginationType } from "@/types/news";
 import { useCallback, useEffect, useState } from "react"
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import NewsCard from "./sections/news-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import PageNavigator from "@/components/pageNavigator";
 
 export default function AuthorPage() {
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [news, setNews] = useState<News[]>([]);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const page = Number(searchParams.get("page")) || 1;
+    const setPage = (newPage: number) => setSearchParams({ page: String(newPage) });
+    const [pagination, setPagination] = useState<PaginationType>();
+    const [limit] = useState(6);
 
     const { id } = useParams();
 
@@ -21,14 +27,15 @@ export default function AuthorPage() {
         setLoading(true);
         setError("");
         try {
-            const res = await getNewsByAuthor(id);
+            const res = await getNewsByAuthor(id, page, limit);
             setNews(res.news);
+            setPagination(res.pagination);
         } catch (err) {
             setError(err instanceof Error ? err.message : "Failed to fetch author news");
         } finally {
             setLoading(false);
         }
-    }, [id])
+    }, [id, page, limit])
 
     useEffect(() => {
         fetchNewsByAuthor();
@@ -102,6 +109,8 @@ export default function AuthorPage() {
                                 <NewsCard item={item} key={item._id} />
                             ))}
                         </div>
+
+                        <PageNavigator className="mt-8" pagination={pagination} setPage={setPage} />
 
                     </section>
                 </>
